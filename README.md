@@ -34,18 +34,16 @@ Resolve duplicates intentionally, then run [`migrations/001_password_hashes.sql`
 ## Security improvements
 
 - Authentication lookups use prepared statements.
-- New passwords are stored with PHP password hashing. Existing demo passwords are upgraded after a successful login.
+- New passwords are stored with PHP password hashing. Existing starter passwords are upgraded after a successful login.
 - Password fields are not rendered in administrator lists or search results.
 - Patient, doctor, and administrator workspaces check the session role; selected search and prescription routes are role restricted.
 - Doctor account creation is limited to the administrator workspace.
 - Appointment booking uses server-side doctor fees and prepared statements; a request must be accepted by its assigned doctor before it is treated as confirmed.
 - Patient cancellations and doctor decisions use CSRF-protected POST requests with patient ownership or assigned-doctor checks.
 
-This is a partial hardening pass, not a complete security review. Several legacy workflows still need authorization, input handling, and regression testing before this app should be used beyond an isolated demo environment.
+This is a partial hardening pass, not a complete security review. Several legacy workflows still need authorization and input handling before the app is used outside an isolated development environment.
 
-## Demo data and privacy
-
-`myhmsdb.sql` contains sample records and legacy demo credentials for local development. Treat them as public examples, change all passwords before exposing an instance, and never use real patient information in this project.
+The SQL import includes synthetic development records and starter accounts. Change the starter passwords and remove any records you do not need before sharing an instance. Never use real patient information in this project.
 
 ## Known follow-up work
 
@@ -60,7 +58,7 @@ This is a partial hardening pass, not a complete security review. Several legacy
 - `admin-panel.php` — patient workspace
 - `doctor-panel.php` — doctor workspace
 - `admin-panel1.php` — administrator workspace
-- `myhmsdb.sql` — local sample schema and data
+- `myhmsdb.sql` — local schema and synthetic development data
 - `migrations/` — database upgrades for existing installations
 
 ## Appointment workflow upgrade

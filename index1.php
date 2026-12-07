@@ -1,12 +1,11 @@
-<?php
-include("header.php");
-?>
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <title>Patient Sign In | Hospital Management System</title>
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="shortcut icon" type="image/x-icon" href="images/favicon.png">
 
     <!-- Bootstrap CSS -->
     <link href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans&display=swap" rel="stylesheet">
@@ -15,26 +14,16 @@ include("header.php");
     <link href="font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
 
     <link rel="stylesheet" type="text/css" href="style2.css">
+    <link rel="stylesheet" type="text/css" href="css/portal-modern.css">
 
 
     
   </head>
-  <style type="text/css">
-    #inputbtn:hover{cursor:pointer;}
-    .card{
-    background: #f8f9fa;
-    border-top-left-radius: 5% 5%;
-    border-bottom-left-radius: 5% 5%;
-    border-top-right-radius: 5% 5%;
-    border-bottom-right-radius: 5% 5%;
-}
-
-  </style>
-  <body style="background: -webkit-linear-gradient(left, #3931af, #00c6ff); background-size: cover;">
+  <body>
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav" >
     <div class="container">
 
-      <a class="navbar-brand js-scroll-trigger" href="index.php" style="margin-top: 10px;margin-left:-65px;font-family: 'IBM Plex Sans', sans-serif;"><h4><i class="fa fa-user-plus" aria-hidden="true"></i>&nbsp GLOBAL HOSPITALS</h4></a>
+      <a class="navbar-brand js-scroll-trigger" href="index.php"><h4><i class="fa fa-hospital-o" aria-hidden="true"></i>&nbsp Hospital Management System</h4></a>
       <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -58,30 +47,26 @@ include("header.php");
 
 
 
-    <div class="container-fluid" style="margin-top:60px;margin-bottom:60px;color:#34495E;">
+    <div class="container-fluid portal-login">
       <div class="row">
 
         
 
-         <div class="col-md-7" style="padding-left: 180px; ">
-                 <div style="-webkit-animation: mover 2s infinite alternate;
-    animation: mover 1s infinite alternate;">
-          <img src="images/ambulance1.png" alt="" style="width: 20%;padding-left: 40px;margin-top: 150px;margin-left: 45px;margin-bottom:15px">
-      </div>
-
+         <div class="col-md-7 login-intro">
       <div style="color: white;">
-            <h4 style="font-family: 'IBM Plex Sans', sans-serif;"> We are here for you!</h4>
+            <h2 style="font-family: 'IBM Plex Sans', sans-serif;">Your care, organized.</h2>
+            <p>Sign in to view appointments and prescription information.</p>
           </div>
 
          </div>
 
-         <div class="col-md-4" style="margin-top: 5%;right: 8%">
-          <div class="card" style="font-family: 'IBM Plex Sans', sans-serif;">
+         <div class="col-md-5">
+          <div class="card login-card" style="font-family: 'IBM Plex Sans', sans-serif;">
             <div class="card-body">
               <center>
                 <i class="fa fa-hospital-o fa-3x" aria-hidden="true" style="color:#0062cc"></i>
                 <br>
-              <h3 style="margin-top: 10%">Patient Login</h3><br>
+              <h3>Patient sign in</h3>
               <form class="form-group" method="POST" action="func.php">
                 <div class="row" style="margin-top: 10%">
                   <div class="col-md-4"><label>Email-ID: </label></div>
