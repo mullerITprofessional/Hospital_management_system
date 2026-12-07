@@ -59,4 +59,3 @@ $con->close();
 $notice = $ok && $changed === 1 ? 'updated' : 'not-updated';
 header('Location: ' . $returnTo . '?appointment_notice=' . $notice . '#list-app');
 exit;
-

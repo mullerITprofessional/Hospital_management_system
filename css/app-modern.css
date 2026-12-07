@@ -46,4 +46,3 @@ table.table { margin-bottom: 0; background: var(--hms-surface); }
   .table { min-width: 720px; }
   h3[style] { margin-left: 0 !important; text-align: left; }
 }
-

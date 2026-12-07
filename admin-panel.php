@@ -603,4 +603,3 @@ function get_specs(){
 
   </body>
 </html>
-

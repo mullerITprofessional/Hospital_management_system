@@ -22,4 +22,3 @@ function hms_verify_csrf($provided)
         && isset($_SESSION['hms_csrf_token'])
         && hash_equals($_SESSION['hms_csrf_token'], $provided);
 }
-

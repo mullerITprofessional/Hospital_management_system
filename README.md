@@ -68,4 +68,3 @@ This is a partial hardening pass, not a complete security review. Several legacy
 For an existing database, back it up and run [`migrations/002_appointment_workflow.sql`](migrations/002_appointment_workflow.sql) once before deploying the updated appointment pages. Existing rows are mapped from their legacy status flags; new bookings begin in `REQUESTED`, and the assigned doctor can accept or decline them. The PHP code does not run migrations automatically.
 
 Use only synthetic records in development. This project is not intended for clinical or production use.
-

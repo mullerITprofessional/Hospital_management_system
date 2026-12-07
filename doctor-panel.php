@@ -374,4 +374,3 @@ $doctor = $_SESSION['dname'];
    <script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/6.10.1/sweetalert2.all.min.js"></script>
   </body>
 </html>
-

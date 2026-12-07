@@ -10,4 +10,3 @@ SET `status` = CASE
   WHEN `doctorStatus` = 0 THEN 'CANCELLED'
   ELSE 'ACCEPTED'
 END;
-
