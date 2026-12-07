@@ -1,5 +1,7 @@
 <?php
 session_start();
+require_once __DIR__ . '/include/auth_guard.php';
+hms_require_role(array('doctor', 'admin'));
 $con=mysqli_connect("localhost","root","","myhmsdb");
 if(isset($_POST['search_submit'])){
   $contact=$_POST['contact'];

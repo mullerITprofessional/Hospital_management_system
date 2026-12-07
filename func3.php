@@ -1,15 +1,23 @@
 <?php
-session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 $con=mysqli_connect("localhost","root","","myhmsdb");
+require_once __DIR__ . '/include/password_auth.php';
 if(isset($_POST['adsub'])){
-	$username=$_POST['username1'];
+	$username=trim($_POST['username1']);
 	$password=$_POST['password2'];
-	$query="select * from admintb where username='$username' and password='$password';";
-	$result=mysqli_query($con,$query);
-	if(mysqli_num_rows($result)==1)
+	$stmt = $con->prepare('SELECT username, password FROM admintb WHERE username = ? LIMIT 1');
+	$stmt->bind_param('s', $username);
+	$stmt->execute();
+	$result = $stmt->get_result();
+	$row = $result ? $result->fetch_assoc() : null;
+	$stmt->close();
+	if($row && verify_and_upgrade_password($con, 'admintb', 'username', $row['username'], $row['password'], $password))
 	{
-		$_SESSION['username']=$username;
+		session_regenerate_id(true);
+		$_SESSION['username']=$row['username'];
+		$_SESSION['role']='admin';
 		header("Location:admin-panel1.php");
+		exit;
 	}
 	else
 		// header("Location:error2.php");
@@ -42,11 +50,3 @@ function display_docs()
 	}
 }
 
-if(isset($_POST['doc_sub']))
-{
-	$name=$_POST['name'];
-	$query="insert into doctb(name)values('$name')";
-	$result=mysqli_query($con,$query);
-	if($result)
-		header("Location:adddoc.php");
-}

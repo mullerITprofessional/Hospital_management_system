@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/include/auth_guard.php';
+hms_require_role('patient');
+?>
 <!DOCTYPE html>
 <?php 
 include('func.php');  
@@ -591,12 +595,7 @@ function get_specs(){
 
       <div class="tab-pane fade" id="list-messages" role="tabpanel" aria-labelledby="list-messages-list">...</div>
       <div class="tab-pane fade" id="list-settings" role="tabpanel" aria-labelledby="list-settings-list">
-        <form class="form-group" method="post" action="func.php">
-          <label>Doctors name: </label>
-          <input type="text" name="name" placeholder="Enter doctors name" class="form-control">
-          <br>
-          <input type="submit" name="doc_sub" value="Add Doctor" class="btn btn-primary">
-        </form>
+        <p>Doctor accounts are managed by the administrator.</p>
       </div>
        <div class="tab-pane fade" id="list-attend" role="tabpanel" aria-labelledby="list-attend-list">...</div>
     </div>

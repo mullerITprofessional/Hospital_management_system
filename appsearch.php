@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/include/auth_guard.php';
+hms_require_role('admin');
+?>
 <!DOCTYPE html>
  <?php #include("func.php");?>
 <html>

@@ -1,14 +1,19 @@
 <?php
-session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 $con=mysqli_connect("localhost","root","","myhmsdb");
+require_once __DIR__ . '/include/password_auth.php';
 if(isset($_POST['patsub'])){
-	$email=$_POST['email'];
+	$email=trim($_POST['email']);
 	$password=$_POST['password2'];
-	$query="select * from patreg where email='$email' and password='$password';";
-	$result=mysqli_query($con,$query);
-	if(mysqli_num_rows($result)==1)
+	$stmt = $con->prepare('SELECT pid, fname, lname, gender, contact, email, password FROM patreg WHERE email = ? LIMIT 1');
+	$stmt->bind_param('s', $email);
+	$stmt->execute();
+	$result = $stmt->get_result();
+	$row = $result ? $result->fetch_assoc() : null;
+	$stmt->close();
+	if($row && verify_and_upgrade_password($con, 'patreg', 'pid', (string)$row['pid'], $row['password'], $password))
 	{
-		while($row=mysqli_fetch_array($result,MYSQLI_ASSOC)){
+      session_regenerate_id(true);
       $_SESSION['pid'] = $row['pid'];
       $_SESSION['username'] = $row['fname']." ".$row['lname'];
       $_SESSION['fname'] = $row['fname'];
@@ -16,8 +21,9 @@ if(isset($_POST['patsub'])){
       $_SESSION['gender'] = $row['gender'];
       $_SESSION['contact'] = $row['contact'];
       $_SESSION['email'] = $row['email'];
-    }
+	  $_SESSION['role'] = 'patient';
 		header("Location:admin-panel.php");
+		exit;
 	}
   else {
     echo("<script>alert('Invalid Username or Password. Try Again!');
@@ -52,17 +58,6 @@ if(isset($_POST['update_data']))
 // 	}
 // }
 
-if(isset($_POST['doc_sub']))
-{
-	$doctor=$_POST['doctor'];
-  $dpassword=$_POST['dpassword'];
-  $demail=$_POST['demail'];
-  $docFees=$_POST['docFees'];
-	$query="insert into doctb(username,password,email,docFees)values('$doctor','$dpassword','$demail','$docFees')";
-	$result=mysqli_query($con,$query);
-	if($result)
-		header("Location:adddoc.php");
-}
 function display_admin_panel(){
 	echo '<!DOCTYPE html>
 <html lang="en">

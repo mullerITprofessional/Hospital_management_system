@@ -9,13 +9,11 @@ Live Demo : [Hospital Management System - 000webhost by Kishan](https://kishan07
 ## Need to work on:
 
 1. Ability to accept the appointment by the doctor to acknowledge the patient that their appointment has been approved.
-2. User should not be allowed to register if he/she tries to provide the already registered email ID.
-3. The password should be encrypted and the password field shouldn't be displayed in the admin panel.
-4. Implementation of pagination for all the list view across the application.
-5. Bug fix - Bill payment receipt contains multiple record if the patient has associated with the same doctor multiple times.
-6. Addition of more fields in the prescription statement to make it more specific one.
-7. Addition of more details on payment - such as date of the payment made, amount paid, etc.
-8. Implementation of export button in admin module to export all details to an excel sheet.
+2. Implementation of pagination for all the list view across the application.
+3. Bug fix - Bill payment receipt contains multiple record if the patient has associated with the same doctor multiple times.
+4. Addition of more fields in the prescription statement to make it more specific one.
+5. Addition of more details on payment - such as date of the payment made, amount paid, etc.
+6. Implementation of export button in admin module to export all details to an excel sheet.
 
 ## Prerequisites
 1. Install XAMPP web server
@@ -41,6 +39,31 @@ Live Demo : [Hospital Management System - 000webhost by Kishan](https://kishan07
 7. Import the file 'myhmsdb.sql' inside your newly created database and click ok.
 8. Open a new tab and type 'localhost/foldername' in the url of your browser
 9. Hurray! That's it!
+
+### Existing database upgrade for password hashing
+
+The patient, doctor, and administrator sign-in handlers now use prepared
+statements and PHP's `password_hash()` / `password_verify()`. Existing legacy
+passwords are upgraded to hashes after a successful sign-in. Before replacing
+an existing installation's PHP files, take a database backup and run
+[`migrations/001_password_hashes.sql`](migrations/001_password_hashes.sql) once
+against `myhmsdb`; this widens the password columns and removes the redundant
+patient password-confirmation column. New imports use the updated schema in
+`myhmsdb.sql`.
+
+Patient email duplicates are rejected during registration, and password
+columns are no longer rendered in the administrator's patient or doctor lists
+or their search results. Patient, doctor and administrator workspaces now
+require their matching signed-in session role; doctor-account creation is
+available in the administrator workspace only. The SQL seed still contains legacy demo credentials;
+they are only for a local disposable installation. Change them before exposing
+an instance to any network, and use a dedicated database account instead of
+the XAMPP `root` account outside local development.
+
+Before running the existing-installation migration, check for duplicate patient
+emails with `SELECT LOWER(email), COUNT(*) FROM patreg GROUP BY LOWER(email) HAVING COUNT(*) > 1;`
+and resolve any duplicates intentionally; the unique email index is required to
+prevent concurrent duplicate registrations.
     
 ### SOFTWARES USED
   - XAMPP was installed on the Ubuntu 19.04 machine and APACHE2 Server and MySQL were initialized. And, files were built inside opt/lampp/htdocs/myhmsp
@@ -142,15 +165,11 @@ This module allows admin to perform five major operations:
 
 **1. View the list of all patients registered:**
 
-  &nbsp; &nbsp; &nbsp; Admin can able to view all the patients registered. This includes the patients’ First Name, Last Name, Email ID, Contact Number and Password. (See Fig 1.15).As like in doctor module, admin can also search for a patient by their contact number in the search box.
-  
-  ![image](https://user-images.githubusercontent.com/36665975/66571179-83c22b80-eb8c-11e9-8819-008cdd2b0c2e.png)
+  &nbsp; &nbsp; &nbsp; Admin can view registered patients' names, email addresses and contact numbers. Passwords are not displayed. Admin can also search for a patient by their contact number.
   
 **2. View the list of all doctors registered:**
 
-  &nbsp; &nbsp; &nbsp; Details of the doctors can also be viewed by the admin. This details include the Name of the doctor, Password, Email and Consultancy fees, shown in Fig 1.16. Searching for a doctor can be done by using the doctor’s Email ID in the search box.
-
-![image](https://user-images.githubusercontent.com/36665975/66571329-a5bbae00-eb8c-11e9-89be-ce1a9c73e01b.png)
+  &nbsp; &nbsp; &nbsp; The admin can view doctor names, email addresses, specializations and consultancy fees. Passwords are not displayed. Doctors can be searched by email address.
 
 **3. View the Appointment lists:**
 

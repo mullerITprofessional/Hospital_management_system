@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/include/auth_guard.php';
+hms_require_role('admin');
+?>
 <!DOCTYPE html>
  <?php #include("func.php");?>
 <html>
@@ -11,11 +15,14 @@
 include("newfunc.php");
 if(isset($_POST['doctor_search_submit']))
 {
-	$contact=$_POST['doctor_contact'];
-  $query = "select * from doctb where email= '$contact'";
-  $result = mysqli_query($con,$query);
-  $row=mysqli_fetch_array($result);
-  if($row['username']=="" & $row['password']=="" & $row['email']=="" & $row['docFees']==""){
+	$contact=trim($_POST['doctor_contact']);
+  $stmt = $con->prepare('SELECT username,email,docFees FROM doctb WHERE email = ? LIMIT 1');
+  $stmt->bind_param('s', $contact);
+  $stmt->execute();
+  $result = $stmt->get_result();
+	$row = $result ? $result->fetch_assoc() : null;
+  $stmt->close();
+	if(!$row){
     echo "<script> alert('No entries found!'); 
           window.location.href = 'admin-panel1.php#list-doc';</script>";
   }
@@ -27,7 +34,6 @@ if(isset($_POST['doctor_search_submit']))
   <thead>
     <tr>
       <th scope='col'>Username</th>
-      <th scope='col'>Password</th>
       <th scope='col'>Email</th>
       <th scope='col'>Consultancy Fees</th>
     </tr>
@@ -36,12 +42,10 @@ if(isset($_POST['doctor_search_submit']))
 
 	// while ($row=mysqli_fetch_array($result)){
 		    $username = $row['username'];
-        $password = $row['password'];
         $email = $row['email'];
         $docFees = $row['docFees'];
         echo "<tr>
           <td>$username</td>
-          <td>$password</td>
           <td>$email</td>
           <td>$docFees</td>
         </tr>";

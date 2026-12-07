@@ -98,6 +98,9 @@ function checklen()
                         <div class="tab-content" id="myTabContent">
                             <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
                                 <h3 class="register-heading">Register as Patient</h3>
+                                <?php if (isset($_GET['registration']) && $_GET['registration'] === 'duplicate'): ?>
+                                  <div class="alert alert-warning" role="alert">An account is already registered with that email address. Please sign in instead.</div>
+                                <?php endif; ?>
                                 <form method="post" action="func2.php">
                                 <div class="row register-form">
                                     

@@ -1,37 +1,56 @@
 <?php
-session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 $con=mysqli_connect("localhost","root","","myhmsdb");
+require_once __DIR__ . '/include/password_auth.php';
 if(isset($_POST['patsub1'])){
-	$fname=$_POST['fname'];
-  $lname=$_POST['lname'];
-  $gender=$_POST['gender'];
-  $email=$_POST['email'];
-  $contact=$_POST['contact'];
+	$fname=trim($_POST['fname']);
+  $lname=trim($_POST['lname']);
+  $gender=isset($_POST['gender']) ? $_POST['gender'] : '';
+	$email=strtolower(trim($_POST['email']));
+	$contact=trim($_POST['contact']);
 	$password=$_POST['password'];
   $cpassword=$_POST['cpassword'];
-  if($password==$cpassword){
-  	$query="insert into patreg(fname,lname,gender,email,contact,password,cpassword) values ('$fname','$lname','$gender','$email','$contact','$password','$cpassword');";
-    $result=mysqli_query($con,$query);
-    if($result){
-        $_SESSION['username'] = $_POST['fname']." ".$_POST['lname'];
-        $_SESSION['fname'] = $_POST['fname'];
-        $_SESSION['lname'] = $_POST['lname'];
-        $_SESSION['gender'] = $_POST['gender'];
-        $_SESSION['contact'] = $_POST['contact'];
-        $_SESSION['email'] = $_POST['email'];
-        header("Location:admin-panel.php");
-    } 
-
-    $query1 = "select * from patreg;";
-    $result1 = mysqli_query($con,$query1);
-    if($result1){
-      $_SESSION['pid'] = $row['pid'];
-    }
-
+  if ($password !== $cpassword || !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+      $fname === '' || $lname === '' || !in_array($gender, array('Male', 'Female'), true)) {
+    header('Location:error1.php');
+    exit;
   }
-  else{
-    header("Location:error1.php");
+
+  $check = $con->prepare('SELECT pid FROM patreg WHERE email = ? LIMIT 1');
+  $check->bind_param('s', $email);
+  $check->execute();
+  $existing = $check->get_result();
+  $alreadyRegistered = $existing && $existing->num_rows > 0;
+  $check->close();
+  if ($alreadyRegistered) {
+    header('Location:index.php?registration=duplicate');
+    exit;
   }
+
+  $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+  if ($passwordHash === false) {
+    header('Location:error1.php');
+    exit;
+  }
+  $insert = $con->prepare('INSERT INTO patreg (fname, lname, gender, email, contact, password) VALUES (?, ?, ?, ?, ?, ?)');
+  $insert->bind_param('ssssss', $fname, $lname, $gender, $email, $contact, $passwordHash);
+  if ($insert->execute()) {
+    session_regenerate_id(true);
+    $_SESSION['pid'] = $insert->insert_id;
+    $_SESSION['username'] = $fname . ' ' . $lname;
+    $_SESSION['fname'] = $fname;
+    $_SESSION['lname'] = $lname;
+    $_SESSION['gender'] = $gender;
+    $_SESSION['contact'] = $contact;
+    $_SESSION['email'] = $email;
+    $_SESSION['role'] = 'patient';
+    $insert->close();
+    header('Location:admin-panel.php');
+    exit;
+  }
+  $insert->close();
+  header('Location:error1.php');
+  exit;
 }
 if(isset($_POST['update_data']))
 {
@@ -59,14 +78,6 @@ if(isset($_POST['update_data']))
 // 	}
 // }
 
-if(isset($_POST['doc_sub']))
-{
-	$name=$_POST['name'];
-	$query="insert into doctb(name)values('$name')";
-	$result=mysqli_query($con,$query);
-	if($result)
-		header("Location:adddoc.php");
-}
 function display_admin_panel(){
 	echo '<!DOCTYPE html>
 <html lang="en">

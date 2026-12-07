@@ -1,19 +1,23 @@
 <?php
-session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 $con=mysqli_connect("localhost","root","","myhmsdb");
+require_once __DIR__ . '/include/password_auth.php';
 if(isset($_POST['docsub1'])){
-	$dname=$_POST['username3'];
+	$dname=trim($_POST['username3']);
 	$dpass=$_POST['password3'];
-	$query="select * from doctb where username='$dname' and password='$dpass';";
-	$result=mysqli_query($con,$query);
-	if(mysqli_num_rows($result)==1)
+	$stmt = $con->prepare('SELECT username, password FROM doctb WHERE username = ? LIMIT 1');
+	$stmt->bind_param('s', $dname);
+	$stmt->execute();
+	$result = $stmt->get_result();
+	$row = $result ? $result->fetch_assoc() : null;
+	$stmt->close();
+	if($row && verify_and_upgrade_password($con, 'doctb', 'username', $row['username'], $row['password'], $dpass))
 	{
-    while($row=mysqli_fetch_array($result,MYSQLI_ASSOC)){
-    
-		      $_SESSION['dname']=$row['username'];
-      
-    }
+	    session_regenerate_id(true);
+	    $_SESSION['dname']=$row['username'];
+	    $_SESSION['role']='doctor';
 		header("Location:doctor-panel.php");
+		exit;
 	}
 	else{
     // header("Location:error2.php");

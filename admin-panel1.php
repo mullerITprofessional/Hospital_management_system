@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/include/auth_guard.php';
+hms_require_role('admin');
+?>
 <!DOCTYPE html>
 <?php 
 $con=mysqli_connect("localhost","root","","myhmsdb");
@@ -8,14 +12,20 @@ if(isset($_POST['docsub']))
 {
   $doctor=$_POST['doctor'];
   $dpassword=$_POST['dpassword'];
+  $confirmPassword=isset($_POST['cdpassword']) ? $_POST['cdpassword'] : '';
   $demail=$_POST['demail'];
   $spec=$_POST['special'];
   $docFees=$_POST['docFees'];
-  $query="insert into doctb(username,password,email,spec,docFees)values('$doctor','$dpassword','$demail','$spec','$docFees')";
-  $result=mysqli_query($con,$query);
-  if($result)
-    {
+  if ($dpassword !== $confirmPassword) {
+    echo "<script>alert('The passwords do not match.');</script>";
+  } else {
+    $dpassword=password_hash($dpassword, PASSWORD_DEFAULT);
+    $stmt=$con->prepare('INSERT INTO doctb (username,password,email,spec,docFees) VALUES (?,?,?,?,?)');
+    $stmt->bind_param('ssssi',$doctor,$dpassword,$demail,$spec,$docFees);
+    if($stmt->execute()) {
       echo "<script>alert('Doctor added successfully!');</script>";
+    }
+    $stmt->close();
   }
 }
 
@@ -266,7 +276,6 @@ if(isset($_POST['docsub1']))
                     <th scope="col">Doctor Name</th>
                     <th scope="col">Specialization</th>
                     <th scope="col">Email</th>
-                    <th scope="col">Password</th>
                     <th scope="col">Fees</th>
                   </tr>
                 </thead>
@@ -280,14 +289,12 @@ if(isset($_POST['docsub1']))
                       $username = $row['username'];
                       $spec = $row['spec'];
                       $email = $row['email'];
-                      $password = $row['password'];
                       $docFees = $row['docFees'];
                       
                       echo "<tr>
                         <td>$username</td>
                         <td>$spec</td>
                         <td>$email</td>
-                        <td>$password</td>
                         <td>$docFees</td>
                       </tr>";
                     }
@@ -318,7 +325,6 @@ if(isset($_POST['docsub1']))
                     <th scope="col">Gender</th>
                     <th scope="col">Email</th>
                     <th scope="col">Contact</th>
-                    <th scope="col">Password</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -334,7 +340,6 @@ if(isset($_POST['docsub1']))
                       $gender = $row['gender'];
                       $email = $row['email'];
                       $contact = $row['contact'];
-                      $password = $row['password'];
                       
                       echo "<tr>
                         <td>$pid</td>
@@ -343,7 +348,6 @@ if(isset($_POST['docsub1']))
                         <td>$gender</td>
                         <td>$email</td>
                         <td>$contact</td>
-                        <td>$password</td>
                       </tr>";
                     }
 
