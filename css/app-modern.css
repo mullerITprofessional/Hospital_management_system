@@ -1,0 +1,49 @@
+:root {
+  --hms-ink: #172b4d;
+  --hms-muted: #60718a;
+  --hms-blue: #1d4f91;
+  --hms-blue-dark: #102f59;
+  --hms-surface: #fff;
+  --hms-page: #f3f6fb;
+  --hms-border: #dce5f0;
+  --hms-green: #16835d;
+  --hms-amber: #946200;
+  --hms-red: #ad3434;
+}
+
+html { scroll-behavior: smooth; }
+body { color: var(--hms-ink); background: var(--hms-page); font-family: "IBM Plex Sans", "Segoe UI", Arial, sans-serif; }
+.navbar.fixed-top { background: var(--hms-blue-dark) !important; box-shadow: 0 3px 16px rgba(16, 47, 89, .16); }
+.navbar-brand { font-weight: 700; letter-spacing: .01em; }
+.container-fluid { max-width: 1480px; }
+.list-group { border-radius: 12px; overflow: hidden; box-shadow: 0 4px 18px rgba(23, 43, 77, .08); }
+.list-group-item { border-color: var(--hms-border); color: var(--hms-ink); padding: .85rem 1rem; }
+.list-group-item.active { color: #fff; background: var(--hms-blue); border-color: var(--hms-blue); }
+.card, .panel, .container-fullw, .table-responsive { border: 1px solid var(--hms-border); border-radius: 14px; box-shadow: 0 5px 18px rgba(23, 43, 77, .06); }
+.card { margin-bottom: 1rem; }
+.card-body { padding: 1.25rem; }
+.table-responsive { overflow-x: auto; background: var(--hms-surface); }
+table.table { margin-bottom: 0; background: var(--hms-surface); }
+.table thead th { color: #fff; background: var(--hms-blue-dark); border-color: #254b78; white-space: nowrap; }
+.table td, .table th { vertical-align: middle; }
+.form-control { min-height: 42px; border-color: #c9d6e5; border-radius: 8px; color: var(--hms-ink); }
+.form-control:focus { border-color: #5790cf; box-shadow: 0 0 0 .2rem rgba(29, 79, 145, .15); }
+.btn { border-radius: 8px; font-weight: 600; }
+.btn-primary { background: var(--hms-blue); border-color: var(--hms-blue); }
+.btn-primary:hover, .btn-primary:focus { background: var(--hms-blue-dark); border-color: var(--hms-blue-dark); }
+.status-badge { display: inline-block; padding: .35rem .65rem; border-radius: 999px; font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.status-requested { color: #704c00; background: #fff1c2; }
+.status-accepted { color: #0a6848; background: #d9f5e9; }
+.status-declined, .status-cancelled { color: #8b2929; background: #fde3e3; }
+.appointment-actions { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.appointment-actions form { display: inline-flex; margin: 0; }
+.page-heading { color: var(--hms-blue-dark); font-weight: 700; }
+@media (max-width: 767px) {
+  body { padding-top: 64px !important; }
+  .container-fluid { padding-left: 12px; padding-right: 12px; }
+  .col-md-4[style], .col-md-8[style] { max-width: 100% !important; width: 100% !important; left: auto !important; }
+  .tab-content[style] { width: 100% !important; }
+  .table { min-width: 720px; }
+  h3[style] { margin-left: 0 !important; text-align: left; }
+}
+

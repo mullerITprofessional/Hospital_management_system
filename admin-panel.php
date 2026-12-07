@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/include/auth_guard.php';
 hms_require_role('patient');
+require_once __DIR__ . '/include/csrf.php';
 ?>
 <!DOCTYPE html>
 <?php 
@@ -19,65 +20,58 @@ $con=mysqli_connect("localhost","root","","myhmsdb");
 
 
 
-if(isset($_POST['app-submit']))
-{
-  $pid = $_SESSION['pid'];
-  $username = $_SESSION['username'];
-  $email = $_SESSION['email'];
-  $fname = $_SESSION['fname'];
-  $lname = $_SESSION['lname'];
-  $gender = $_SESSION['gender'];
-  $contact = $_SESSION['contact'];
-  $doctor=$_POST['doctor'];
-  $email=$_SESSION['email'];
-  # $fees=$_POST['fees'];
-  $docFees=$_POST['docFees'];
+if (isset($_POST['app-submit'])) {
+  $doctor = isset($_POST['doctor']) ? trim($_POST['doctor']) : '';
+  $appdate = isset($_POST['appdate']) ? $_POST['appdate'] : '';
+  $apptime = isset($_POST['apptime']) ? $_POST['apptime'] : '';
+  $submittedToken = isset($_POST['csrf_token']) ? $_POST['csrf_token'] : null;
+  $date = DateTime::createFromFormat('!Y-m-d', $appdate);
+  $time = DateTime::createFromFormat('!H:i:s', $apptime);
+  $validDate = $date && $date->format('Y-m-d') === $appdate;
+  $validTime = $time && $time->format('H:i:s') === $apptime;
+  $appointmentTimestamp = $validDate && $validTime ? strtotime($appdate . ' ' . $apptime) : false;
 
-  $appdate=$_POST['appdate'];
-  $apptime=$_POST['apptime'];
-  $cur_date = date("Y-m-d");
-  date_default_timezone_set('Asia/Kolkata');
-  $cur_time = date("H:i:s");
-  $apptime1 = strtotime($apptime);
-  $appdate1 = strtotime($appdate);
-	
-  if(date("Y-m-d",$appdate1)>=$cur_date){
-    if((date("Y-m-d",$appdate1)==$cur_date and date("H:i:s",$apptime1)>$cur_time) or date("Y-m-d",$appdate1)>$cur_date) {
-      $check_query = mysqli_query($con,"select apptime from appointmenttb where doctor='$doctor' and appdate='$appdate' and apptime='$apptime'");
+  if (!hms_verify_csrf($submittedToken)) {
+    echo "<script>alert('Your session token expired. Reload the page and try again.');</script>";
+  } elseif (!$validDate || !$validTime || !$appointmentTimestamp || $appointmentTimestamp <= time()) {
+    echo "<script>alert('Choose a valid future appointment date and time.');</script>";
+  } else {
+    $doctorStmt = $con->prepare('SELECT docFees FROM doctb WHERE username=?');
+    $doctorStmt->bind_param('s', $doctor);
+    $doctorStmt->execute();
+    $doctorRow = $doctorStmt->get_result()->fetch_assoc();
+    $doctorStmt->close();
 
-        if(mysqli_num_rows($check_query)==0){
-          $query=mysqli_query($con,"insert into appointmenttb(pid,fname,lname,gender,email,contact,doctor,docFees,appdate,apptime,userStatus,doctorStatus) values($pid,'$fname','$lname','$gender','$email','$contact','$doctor','$docFees','$appdate','$apptime','1','1')");
+    $availabilityStmt = $con->prepare("SELECT ID FROM appointmenttb WHERE doctor=? AND appdate=? AND apptime=? AND status IN ('REQUESTED','ACCEPTED') LIMIT 1");
+    $availabilityStmt->bind_param('sss', $doctor, $appdate, $apptime);
+    $availabilityStmt->execute();
+    $isBooked = $availabilityStmt->get_result()->num_rows > 0;
+    $availabilityStmt->close();
 
-          if($query)
-          {
-            echo "<script>alert('Your appointment successfully booked');</script>";
-          }
-          else{
-            echo "<script>alert('Unable to process your request. Please try again!');</script>";
-          }
+    if (!$doctorRow) {
+      echo "<script>alert('Select a valid doctor.');</script>";
+    } elseif ($isBooked) {
+      echo "<script>alert('That doctor already has an appointment at this time. Choose another time.');</script>";
+    } else {
+      $insertStmt = $con->prepare('INSERT INTO appointmenttb (pid,fname,lname,gender,email,contact,doctor,docFees,appdate,apptime,userStatus,doctorStatus,status) VALUES (?,?,?,?,?,?,?,?,?,?,1,1,?)');
+      $patientId = (int)$_SESSION['pid'];
+      $patientFirstName = $_SESSION['fname'];
+      $patientLastName = $_SESSION['lname'];
+      $patientGender = $_SESSION['gender'];
+      $patientEmail = $_SESSION['email'];
+      $patientContact = $_SESSION['contact'];
+      $doctorFee = (int)$doctorRow['docFees'];
+      $status = 'REQUESTED';
+      $insertStmt->bind_param('issssssisss', $patientId, $patientFirstName, $patientLastName, $patientGender, $patientEmail, $patientContact, $doctor, $doctorFee, $appdate, $apptime, $status);
+      if ($insertStmt->execute()) {
+        echo "<script>alert('Appointment request sent. It will appear as requested until the doctor reviews it.');</script>";
+      } else {
+        echo "<script>alert('Unable to process your request. Please try again.');</script>";
       }
-      else{
-        echo "<script>alert('We are sorry to inform that the doctor is not available in this time or date. Please choose different time or date!');</script>";
-      }
-    }
-    else{
-      echo "<script>alert('Select a time or date in the future!');</script>";
+      $insertStmt->close();
     }
   }
-  else{
-      echo "<script>alert('Select a time or date in the future!');</script>";
-  }
-  
 }
-
-if(isset($_GET['cancel']))
-  {
-    $query=mysqli_query($con,"update appointmenttb set userStatus='0' where ID = '".$_GET['ID']."'");
-    if($query)
-    {
-      echo "<script>alert('Your appointment successfully cancelled');</script>";
-    }
-  }
 
 
 
@@ -165,7 +159,7 @@ function get_specs(){
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link rel="stylesheet" type="text/css" href="font-awesome-4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="style.css">
-    <!-- Bootstrap CSS -->
+        <!-- Bootstrap CSS -->
     
         <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
 
@@ -218,6 +212,7 @@ function get_specs(){
     </ul>
   </div>
 </nav>
+      <link rel="stylesheet" href="css/app-modern.css">
   </head>
   <style type="text/css">
     button:hover{cursor:pointer;}
@@ -309,6 +304,7 @@ function get_specs(){
             <div class="card-body">
               <center><h4>Create an appointment</h4></center><br>
               <form class="form-group" method="post" action="admin-panel.php">
+                <?php hms_csrf_field(); ?>
                 <div class="row">
                   
                   <!-- <?php
@@ -367,7 +363,7 @@ function get_specs(){
 
                         <script>
               document.getElementById('doctor').onchange = function updateFees(e) {
-                var selection = document.querySelector(`[value=${this.value}]`).getAttribute('data-value');
+                var selection = this.options[this.selectedIndex].getAttribute('data-value');
                 document.getElementById('docFees').value = selection;
               };
             </script>
@@ -473,8 +469,10 @@ function get_specs(){
                     $con=mysqli_connect("localhost","root","","myhmsdb");
                     global $con;
 
-                    $query = "select ID,doctor,docFees,appdate,apptime,userStatus,doctorStatus from appointmenttb where fname ='$fname' and lname='$lname';";
-                    $result = mysqli_query($con,$query);
+                    $historyStmt = $con->prepare("SELECT ID,doctor,docFees,appdate,apptime,status FROM appointmenttb WHERE pid=? ORDER BY appdate DESC, apptime DESC");
+                    $historyStmt->bind_param('i', $pid);
+                    $historyStmt->execute();
+                    $result = $historyStmt->get_result();
                     while ($row = mysqli_fetch_array($result)){
               
                       #$fname = $row['fname'];
@@ -489,32 +487,22 @@ function get_specs(){
                         <td><?php echo $row['apptime'];?></td>
                         
                           <td>
-                    <?php if(($row['userStatus']==1) && ($row['doctorStatus']==1))  
-                    {
-                      echo "Active";
-                    }
-                    if(($row['userStatus']==0) && ($row['doctorStatus']==1))  
-                    {
-                      echo "Cancelled by You";
-                    }
-
-                    if(($row['userStatus']==1) && ($row['doctorStatus']==0))  
-                    {
-                      echo "Cancelled by Doctor";
-                    }
-                        ?></td>
+                    <?php $statusClass = 'status-' . strtolower($row['status']); ?>
+                    <span class="status-badge <?php echo htmlspecialchars($statusClass, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(ucfirst(strtolower($row['status'])), ENT_QUOTES, 'UTF-8'); ?></span>
+                    </td>
 
                         <td>
-                        <?php if(($row['userStatus']==1) && ($row['doctorStatus']==1))  
+                        <?php if(in_array($row['status'], array('REQUESTED','ACCEPTED'), true))
                         { ?>
-
-													
-	                        <a href="admin-panel.php?ID=<?php echo $row['ID']?>&cancel=update" 
-                              onClick="return confirm('Are you sure you want to cancel this appointment ?')"
-                              title="Cancel Appointment" tooltip-placement="top" tooltip="Remove"><button class="btn btn-danger">Cancel</button></a>
+	                        <form method="post" action="appointment_action.php" onsubmit="return confirm('Cancel this appointment request?');">
+                              <?php hms_csrf_field(); ?>
+                              <input type="hidden" name="appointment_id" value="<?php echo (int)$row['ID']; ?>">
+                              <input type="hidden" name="action" value="cancel">
+                              <button type="submit" class="btn btn-danger btn-sm">Cancel request</button>
+	                        </form>
 	                        <?php } else {
 
-                                echo "Cancelled";
+                                echo "—";
                                 } ?>
                         
                         </td>
@@ -522,6 +510,7 @@ function get_specs(){
                     <?php } ?>
                 </tbody>
               </table>
+              <?php if (isset($historyStmt)) { $historyStmt->close(); } ?>
         <br>
       </div>
 
@@ -614,3 +603,4 @@ function get_specs(){
 
   </body>
 </html>
+

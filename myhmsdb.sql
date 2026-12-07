@@ -59,7 +59,8 @@ CREATE TABLE `appointmenttb` (
   `appdate` date NOT NULL,
   `apptime` time NOT NULL,
   `userStatus` int(5) NOT NULL,
-  `doctorStatus` int(5) NOT NULL
+  `doctorStatus` int(5) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'REQUESTED'
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
@@ -79,6 +80,13 @@ INSERT INTO `appointmenttb` (`pid`, `ID`, `fname`, `lname`, `gender`, `email`, `
 (4, 11, 'Kishan', 'Lal', 'Male', 'kishansmart0@gmail.com', '8838489464', 'Dinesh', 700, '2020-03-27', '15:00:00', 1, 1),
 (9, 12, 'William', 'Blake', 'Male', 'william@gmail.com', '8683619153', 'Kumar', 800, '2020-03-26', '12:00:00', 1, 1),
 (9, 13, 'William', 'Blake', 'Male', 'william@gmail.com', '8683619153', 'Tiwary', 450, '2020-03-26', '14:00:00', 1, 1);
+
+UPDATE `appointmenttb`
+SET `status` = CASE
+  WHEN `userStatus` = 0 THEN 'CANCELLED'
+  WHEN `doctorStatus` = 0 THEN 'CANCELLED'
+  ELSE 'ACCEPTED'
+END;
 
 -- --------------------------------------------------------
 
@@ -235,3 +243,4 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+

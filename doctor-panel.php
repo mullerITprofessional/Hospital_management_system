@@ -1,21 +1,13 @@
 <?php
 require_once __DIR__ . '/include/auth_guard.php';
 hms_require_role('doctor');
+require_once __DIR__ . '/include/csrf.php';
 ?>
 <!DOCTYPE html>
 <?php 
 include('func1.php');
 $con=mysqli_connect("localhost","root","","myhmsdb");
 $doctor = $_SESSION['dname'];
-if(isset($_GET['cancel']))
-  {
-    $query=mysqli_query($con,"update appointmenttb set doctorStatus='0' where ID = '".$_GET['ID']."'");
-    if($query)
-    {
-      echo "<script>alert('Your appointment successfully cancelled');</script>";
-    }
-  }
-
   // if(isset($_GET['prescribe'])){
     
   //   $pid = $_GET['pid'];
@@ -46,7 +38,7 @@ if(isset($_GET['cancel']))
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link rel="stylesheet" type="text/css" href="font-awesome-4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="style.css">
-    <!-- Bootstrap CSS -->
+        <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
     <link rel="shortcut icon" type="image/x-icon" href="images/favicon.png" />
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta/css/bootstrap.min.css" integrity="sha384-/Y6pD6FV/Vv2HJnA6t+vslU6fwYXjCFtcEpHbNJ0lyAFsXTsjBbfaDjzALeQsN6M" crossorigin="anonymous">
@@ -98,6 +90,7 @@ if(isset($_GET['cancel']))
     </form>
   </div>
 </nav>
+      <link rel="stylesheet" href="css/app-modern.css">
   </head>
   <style type="text/css">
     button:hover{cursor:pointer;}
@@ -186,8 +179,10 @@ if(isset($_GET['cancel']))
                     $con=mysqli_connect("localhost","root","","myhmsdb");
                     global $con;
                     $dname = $_SESSION['dname'];
-                    $query = "select pid,ID,fname,lname,gender,email,contact,appdate,apptime,userStatus,doctorStatus from appointmenttb where doctor='$dname';";
-                    $result = mysqli_query($con,$query);
+                    $appointmentsStmt = $con->prepare('SELECT pid,ID,fname,lname,gender,email,contact,appdate,apptime,status FROM appointmenttb WHERE doctor=? ORDER BY appdate DESC, apptime DESC');
+                    $appointmentsStmt->bind_param('s', $dname);
+                    $appointmentsStmt->execute();
+                    $result = $appointmentsStmt->get_result();
                     while ($row = mysqli_fetch_array($result)){
                       ?>
                       <tr>
@@ -201,39 +196,40 @@ if(isset($_GET['cancel']))
                         <td><?php echo $row['appdate'];?></td>
                         <td><?php echo $row['apptime'];?></td>
                         <td>
-                    <?php if(($row['userStatus']==1) && ($row['doctorStatus']==1))  
-                    {
-                      echo "Active";
-                    }
-                    if(($row['userStatus']==0) && ($row['doctorStatus']==1))  
-                    {
-                      echo "Cancelled by Patient";
-                    }
-
-                    if(($row['userStatus']==1) && ($row['doctorStatus']==0))  
-                    {
-                      echo "Cancelled by You";
-                    }
-                        ?></td>
+                    <?php $statusClass = 'status-' . strtolower($row['status']); ?>
+                    <span class="status-badge <?php echo htmlspecialchars($statusClass, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(ucfirst(strtolower($row['status'])), ENT_QUOTES, 'UTF-8'); ?></span>
+                    </td>
 
                      <td>
-                        <?php if(($row['userStatus']==1) && ($row['doctorStatus']==1))  
-                        { ?>
-
-													
-	                        <a href="doctor-panel.php?ID=<?php echo $row['ID']?>&cancel=update" 
-                              onClick="return confirm('Are you sure you want to cancel this appointment ?')"
-                              title="Cancel Appointment" tooltip-placement="top" tooltip="Remove"><button class="btn btn-danger">Cancel</button></a>
-	                        <?php } else {
-
-                                echo "Cancelled";
-                                } ?>
+                        <div class="appointment-actions">
+                        <?php if ($row['status'] === 'REQUESTED') { ?>
+                          <form method="post" action="appointment_action.php">
+                            <?php hms_csrf_field(); ?>
+                            <input type="hidden" name="appointment_id" value="<?php echo (int)$row['ID']; ?>">
+                            <input type="hidden" name="action" value="accept">
+                            <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                          </form>
+                          <form method="post" action="appointment_action.php" onsubmit="return confirm('Decline this appointment request?');">
+                            <?php hms_csrf_field(); ?>
+                            <input type="hidden" name="appointment_id" value="<?php echo (int)$row['ID']; ?>">
+                            <input type="hidden" name="action" value="decline">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Decline</button>
+                          </form>
+                        <?php } elseif ($row['status'] === 'ACCEPTED') { ?>
+                          <form method="post" action="appointment_action.php" onsubmit="return confirm('Cancel this accepted appointment?');">
+                            <?php hms_csrf_field(); ?>
+                            <input type="hidden" name="appointment_id" value="<?php echo (int)$row['ID']; ?>">
+                            <input type="hidden" name="action" value="cancel">
+                            <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                          </form>
+                        <?php } else { echo '—'; } ?>
+                        </div>
                         
                         </td>
 
                         <td>
 
-                        <?php if(($row['userStatus']==1) && ($row['doctorStatus']==1))  
+                        <?php if($row['status'] === 'ACCEPTED')
                         { ?>
 
                         <a href="prescribe.php?pid=<?php echo $row['pid']?>&ID=<?php echo $row['ID']?>&fname=<?php echo $row['fname']?>&lname=<?php echo $row['lname']?>&appdate=<?php echo $row['appdate']?>&apptime=<?php echo $row['apptime']?>"
@@ -248,7 +244,7 @@ if(isset($_GET['cancel']))
 
 
                       </tr></a>
-                    <?php } ?>
+                    <?php } $appointmentsStmt->close(); ?>
                 </tbody>
               </table>
         <br>
@@ -378,3 +374,4 @@ if(isset($_GET['cancel']))
    <script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/6.10.1/sweetalert2.all.min.js"></script>
   </body>
 </html>
+

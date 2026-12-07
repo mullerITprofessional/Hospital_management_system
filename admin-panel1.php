@@ -56,7 +56,7 @@ if(isset($_POST['docsub1']))
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link rel="stylesheet" type="text/css" href="font-awesome-4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="style.css">
-    <!-- Bootstrap CSS -->
+        <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="vendor/fontawesome/css/font-awesome.min.css">
     <link href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta/css/bootstrap.min.css" integrity="sha384-/Y6pD6FV/Vv2HJnA6t+vslU6fwYXjCFtcEpHbNJ0lyAFsXTsjBbfaDjzALeQsN6M" crossorigin="anonymous">
@@ -130,6 +130,7 @@ if(isset($_POST['docsub1']))
     </ul>
   </div>
 </nav>
+      <link rel="stylesheet" href="css/app-modern.css">
   </head>
   <style type="text/css">
     button:hover{cursor:pointer;}
@@ -458,8 +459,7 @@ if(isset($_POST['docsub1']))
                     $con=mysqli_connect("localhost","root","","myhmsdb");
                     global $con;
 
-                    $query = "select * from appointmenttb;";
-                    $result = mysqli_query($con,$query);
+                    $result = mysqli_query($con,"SELECT * FROM appointmenttb ORDER BY appdate DESC, apptime DESC");
                     while ($row = mysqli_fetch_array($result)){
                   ?>
                       <tr>
@@ -475,20 +475,9 @@ if(isset($_POST['docsub1']))
                         <td><?php echo $row['appdate'];?></td>
                         <td><?php echo $row['apptime'];?></td>
                         <td>
-                    <?php if(($row['userStatus']==1) && ($row['doctorStatus']==1))  
-                    {
-                      echo "Active";
-                    }
-                    if(($row['userStatus']==0) && ($row['doctorStatus']==1))  
-                    {
-                      echo "Cancelled by Patient";
-                    }
-
-                    if(($row['userStatus']==1) && ($row['doctorStatus']==0))  
-                    {
-                      echo "Cancelled by Doctor";
-                    }
-                        ?></td>
+                    <?php $statusClass = 'status-' . strtolower($row['status']); ?>
+                    <span class="status-badge <?php echo htmlspecialchars($statusClass, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(ucfirst(strtolower($row['status'])), ENT_QUOTES, 'UTF-8'); ?></span>
+                    </td>
                       </tr>
                     <?php } ?>
                 </tbody>
@@ -603,3 +592,4 @@ if(isset($_POST['docsub1']))
    <script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/6.10.1/sweetalert2.all.min.js"></script>
   </body>
 </html>
+

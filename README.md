@@ -38,6 +38,8 @@ Resolve duplicates intentionally, then run [`migrations/001_password_hashes.sql`
 - Password fields are not rendered in administrator lists or search results.
 - Patient, doctor, and administrator workspaces check the session role; selected search and prescription routes are role restricted.
 - Doctor account creation is limited to the administrator workspace.
+- Appointment booking uses server-side doctor fees and prepared statements; a request must be accepted by its assigned doctor before it is treated as confirmed.
+- Patient cancellations and doctor decisions use CSRF-protected POST requests with patient ownership or assigned-doctor checks.
 
 This is a partial hardening pass, not a complete security review. Several legacy workflows still need authorization, input handling, and regression testing before this app should be used beyond an isolated demo environment.
 
@@ -47,7 +49,6 @@ This is a partial hardening pass, not a complete security review. Several legacy
 
 ## Known follow-up work
 
-- Complete appointment approval and status workflows
 - Add pagination to long lists
 - Correct duplicate bill-receipt rows
 - Expand prescription and payment details
@@ -62,4 +63,9 @@ This is a partial hardening pass, not a complete security review. Several legacy
 - `myhmsdb.sql` — local sample schema and data
 - `migrations/` — database upgrades for existing installations
 
+## Appointment workflow upgrade
+
+For an existing database, back it up and run [`migrations/002_appointment_workflow.sql`](migrations/002_appointment_workflow.sql) once before deploying the updated appointment pages. Existing rows are mapped from their legacy status flags; new bookings begin in `REQUESTED`, and the assigned doctor can accept or decline them. The PHP code does not run migrations automatically.
+
 Use only synthetic records in development. This project is not intended for clinical or production use.
+
